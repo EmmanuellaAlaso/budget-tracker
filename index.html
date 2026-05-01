@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Tracker</title>
+
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", sans-serif;
+  background: #f5f0ff;
+  padding: 20px;
+  max-width: 600px;
+  margin: auto;
+}
+
+h1 { color: #6b46c1; }
+
+.card {
+  background: white;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+}
+
+input {
+  padding: 8px;
+  margin: 5px 0;
+  width: 100%;
+}
+
+button {
+  padding: 8px 12px;
+  margin-top: 5px;
+  background: #6b46c1;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button.delete {
+  background: red;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Monthly Budget Tracker</h1>
+
+<div id="weeks"></div>
+
+<button onclick="addWeek()">+ Add Week</button>
+
+<div class="card">
+  <h2>Monthly Total</h2>
+  <p id="total">₦0</p>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("budget")) || [
+  { name: "Week 1", budget: 0, expenses: [] }
+];
+
+function save() {
+  localStorage.setItem("budget", JSON.stringify(data));
+  render();
+}
+
+function addWeek() {
+  data.push({ name: "Week " + (data.length + 1), budget: 0, expenses: [] });
+  save();
+}
+
+function addExpense(w) {
+  data[w].expenses.push({ name: "", amount: 0 });
+  save();
+}
+
+function updateBudget(w, val) {
+  data[w].budget = Number(val);
+  save();
+}
+
+function updateExpense(w, i, field, val) {
+  data[w].expenses[i][field] = field === "amount" ? Number(val) : val;
+  save();
+}
+
+function removeExpense(w, i) {
+  data[w].expenses.splice(i, 1);
+  save();
+}
+
+function render() {
+  const container = document.getElementById("weeks");
+  container.innerHTML = "";
+
+  let totalMonth = 0;
+
+  data.forEach((week, w) => {
+    let total = week.expenses.reduce((a, e) => a + e.amount, 0);
+    totalMonth += total;
+
+    let html = `
+      <div class="card">
+        <h3>${week.name}</h3>
+        <input type="number" placeholder="Weekly Budget (₦)" value="${week.budget}" 
+          onchange="updateBudget(${w}, this.value)">
+    `;
+
+    week.expenses.forEach((exp, i) => {
+      html += `
+        <input placeholder="Name" value="${exp.name}" 
+          onchange="updateExpense(${w}, ${i}, 'name', this.value)">
+        <input type="number" placeholder="₦" value="${exp.amount}" 
+          onchange="updateExpense(${w}, ${i}, 'amount', this.value)">
+        <button class="delete" onclick="removeExpense(${w}, ${i})">Remove</button>
+      `;
+    });
+
+    html += `
+      <button onclick="addExpense(${w})">+ Add Expense</button>
+      <p>Total: ₦${total}</p>
+      <p>Remaining: ₦${week.budget - total}</p>
+      </div>
+    `;
+
+    container.innerHTML += html;
+  });
+
+  document.getElementById("total").innerText = "₦" + totalMonth;
+}
+
+render();
+</script>
+
+</body>
+</html>
