@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -56,7 +56,7 @@ button.delete {
 
 <div class="card">
   <h2>Monthly Total</h2>
-  <p id="total">₦0</p>
+  <p id="total">€0</p>
 </div>
 
 <script>
@@ -107,7 +107,7 @@ function render() {
     let html = `
       <div class="card">
         <h3>${week.name}</h3>
-        <input type="number" placeholder="Weekly Budget (₦)" value="${week.budget}" 
+        <input type="number" placeholder="Weekly Budget (€)" value="${week.budget}" 
           onchange="updateBudget(${w}, this.value)">
     `;
 
@@ -123,15 +123,15 @@ function render() {
 
     html += `
       <button onclick="addExpense(${w})">+ Add Expense</button>
-      <p>Total: ₦${total}</p>
-      <p>Remaining: ₦${week.budget - total}</p>
+      <p>Total: €${total}</p>
+      <p>Remaining: €${week.budget - total}</p>
       </div>
     `;
 
     container.innerHTML += html;
   });
 
-  document.getElementById("total").innerText = "₦" + totalMonth;
+  document.getElementById("total").innerText = "€" + totalMonth;
 }
 
 render();
